@@ -36,11 +36,17 @@ Or in a `Package.swift`:
 .package(url: "https://github.com/otp-com/sdk-ios", from: "0.5.0")
 ```
 
-CocoaPods:
+CocoaPods, in your app's target in the `Podfile`:
 
 ```ruby
-pod 'Otp'
+target 'YourApp' do
+  pod 'Otp', :podspec => 'https://raw.githubusercontent.com/otp-com/sdk-ios/0.5.0/Otp.podspec'
+end
 ```
+
+CocoaPods trunk stopped accepting new versions in December 2026, so a plain `pod 'Otp'` stays on 0.4.1
+and asking for a later version by number fails to resolve. To upgrade, change the version in the URL
+and run `pod install`.
 
 The framework is static. If you add `Otp.xcframework` to a target by hand, set it to **Do Not Embed**
 under **General > Frameworks, Libraries, and Embedded Content**. Xcode defaults to **Embed & Sign**,
