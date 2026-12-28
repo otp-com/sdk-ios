@@ -70,12 +70,86 @@ If your flow has no phone field yet, let the SDK collect it:
 let verification = try await OtpClient.verify(collecting: .phone)   // or .email
 ```
 
-The message and the screen follow the same locale, so they never disagree. It defaults to the
-device's; pass one to override:
+Pass a locale and the message and the screen both use it. The default is `Locale.current`, which is
+limited to the languages your app is localized in. To override it:
 
 ```swift
-let verification = try await OtpClient.verify(recipient: recipient, locale: "tr-TR")
+let verification = try await OtpClient.verify(recipient: recipient, locale: "en-GB")
 ```
+
+## Custom texts
+
+Pass `texts` to `configure` to reword or translate the built-in screens. It is a
+`[String: [String: String]]` that maps a language tag to text keys to texts.
+
+```swift
+OtpClient.configure(
+  publishableKey: "otp_pk_test_…",
+  texts: [
+    "en": [
+      "entry.continue": "Send my code",
+      "code.sentTo": "Check {1}",
+    ],
+    "es": [
+      "code.title": "Introduce el código",
+      "entry.continue": "Continuar",
+    ],
+  ]
+)
+```
+
+- The SDK ships `ar`, `de`, `en`, `fr`, `ru` and `tr`. You can change any text in those, and add a
+  language such as `es` by supplying its texts.
+- Tags are case-insensitive, `_` and `-` are the same, and the most specific tag wins: on a `pt-BR`
+  screen a `pt-BR` entry beats a `pt` one. An `en` entry applies to `en-GB`.
+- For each key the screen shows the first of these that exists: your text for its language, the SDK's
+  text for that language, your `en` text, the SDK's English.
+- Some texts carry a value the screen fills in. Write `{1}` where it goes, or leave it out to omit the
+  value. A `%` is shown as written.
+- A blank text or an unknown key is ignored. A wrong entry never makes the SDK fail.
+- Each `configure` call replaces the earlier texts, and a call without `texts` clears them.
+- The screen's language is the `locale` you pass to `verify` and the other calls that take one. If you
+  omit the argument to `verify`, it is `Locale.current`, which is limited to the languages your app is
+  localized in. Pass `locale: nil` and the screen follows the phone's language, while the message uses
+  your app's default.
+- The screen is laid out right to left when its language reads that way and texts exist for it: a
+  shipped language, or one you supply texts for.
+
+Country names in the dialing code picker come from the operating system and are not part of `texts`.
+Buttons have a fixed height, so keep button texts about as long as the defaults. Plural forms are not
+supported, which is why the defaults read like "Attempts left: 2".
+
+| Key | Default (English) | `{1}` |
+| --- | --- | --- |
+| `code.title` | Enter the code | |
+| `code.sentTo` | We sent it to {1} | The masked recipient, such as `+14****71` |
+| `code.expiresIn` | Expires in {1} | Time left: `1:05` from a minute up, seconds alone below it (`9`) |
+| `code.expired` | This code has expired. | |
+| `code.resend` | Send a new code | |
+| `code.resendIn` | Send a new code in {1} | Seconds until a resend is allowed, as a number |
+| `code.wrong` | That code did not match. | |
+| `code.wrongWithAttempts` | That code did not match. Attempts left: {1} | Attempts left, as a number |
+| `code.noAttemptsLeft` | No attempts left for this code. | |
+| `entry.phoneTitle` | Your phone number | |
+| `entry.emailTitle` | Your email address | |
+| `entry.subtitle` | We will send you a code to confirm it. | |
+| `entry.emailPlaceholder` | name@example.com | |
+| `entry.continue` | Continue | |
+| `country.title` | Country | |
+| `country.search` | Country or code | |
+| `common.close` | Close | |
+| `error.network` | No connection. Check your network and try again. | |
+| `error.rateLimited` | Too many attempts. Please wait a moment and try again. | |
+| `error.invalidRecipient` | That does not look right. Check it and try again. | |
+| `error.unreachable` | We cannot reach you there. Try another number or address. | |
+| `error.expired` | This verification has expired. Start again. | |
+| `error.generic` | Something went wrong. Please try again. | |
+| `whatsapp.open` | Open WhatsApp | |
+| `whatsapp.useSms` | Send it by SMS instead | |
+| `whatsapp.approveTitle` | Confirm on WhatsApp | |
+| `whatsapp.approveSubtitle` | Send the message that opens from {1} and you are done. There is no code to enter. | The masked recipient, such as `+14****71` |
+| `whatsapp.waiting` | Waiting for your message… | |
+| `code.resendExhausted` | No more codes can be sent for this attempt. | |
 
 ## The one thing to get right
 
@@ -127,8 +201,8 @@ verification while they were away, it returns the proof directly and shows no sc
 
 ## Your own screen
 
-The drop-in screen has one layout and one thing you can change: the accent colour, from your panel.
-There is no view-slot API, because a screen assembled from someone else's slots is worse than one you
+The drop-in screen has one layout. You can change its accent colour, from your panel, and its
+texts, with `texts`. There is no view-slot API, because a screen assembled from someone else's slots is worse than one you
 wrote. If you want a different screen, build it on the same core the drop-in uses:
 
 ```swift
@@ -219,8 +293,9 @@ do {
 }
 ```
 
-The screen the SDK presents already speaks English, Turkish, Russian, Arabic, German and French, and
-follows the `locale` you pass rather than the device language, so the screen and the message agree.
+The screen speaks English, Turkish, Russian, Arabic, German and French, plus any language you supply
+[texts](#custom-texts) for. It follows the `locale` you pass; with `nil` it follows the phone's
+language.
 
 ## Support
 
