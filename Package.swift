@@ -21,8 +21,8 @@ let package = Package(
   targets: [
     .binaryTarget(
       name: "Otp",
-      url: "https://github.com/otp-com/sdk-ios/releases/download/0.4.1/Otp.xcframework.zip",
-      checksum: "34e9da1137dd68b16c1b47085abe60ee5b2dac1a6ae6af0ec18f3d9b0b441fae"
+      url: "https://github.com/otp-com/sdk-ios/releases/download/0.5.0/Otp.xcframework.zip",
+      checksum: "72d8039e5138fb0f98ad8dd98a1f399691cb9489ee6d42620a422b1ac24cb9a5"
     )
   ]
 )
